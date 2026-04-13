@@ -2,6 +2,8 @@
 
 Scripts de backup y restauración de las preferencias de **Foxit PDF Reader** y del **menú de inicio** de los perifles de usuarios de Windows utilizando **USMT** (User State Migration Tool)
 
+> igual puedes modificar el script para que solo sea uno? integrar el load y el save y cargar de manera dinamica que funcion quieres usando un flag en el cli de powershell, algo como `archivo.ps1 --use-load` / `archivo.ps1 --use-save`
+
 ## ¿Qué incluye?
 
 - **`BackupSave.ps1`** : Script de captura (origen).  
@@ -18,9 +20,12 @@ Además, los scripts requieren los archivos XML estándar de USMT:
 
 Estos tres ficheros deben estar en la misma carpeta que los scripts. Suelen distribuirse con Windows ADK o con la propia USMT.
 
+> deberias incluir el link al adk https://learn.microsoft.com/es-es/windows-hardware/get-started/adk-install y algo de info sobre el usmt: como y cuando genera esos xml. asume que el man que esta haciendo cosas sabe y que no tenga que googlear nada
+
 ## Requisitos previos
 
 - **`Windows 11`** (x64).
+  > solo windows 11? windows 10 no?
 - **`Permisos de administrador`** local en ambos equipos.
 - **`USMT`** instalada (Windows Assessment and Deployment Kit – ADK).  
   Los scripts buscan `scanstate.exe` y `loadstate.exe` en las rutas típicas:
@@ -43,6 +48,8 @@ Asegúrate de que los siguientes archivos coexistan en el mismo directorio:
         └── MigUser.xml
 
 > **Nota:** `MigApp.xml`, `MigDocs.xml` y `MigUser.xml` son los archivos originales de USMT. Si no los tienes, puedes copiarlos desde la carpeta de instalación de USMT (`%ProgramFiles(x86)%\Windows Kits\10\Assessment and Deployment Kit\User State Migration Tool\amd64\`) o desde cualquier instalación existente de Windows ADK.
+
+> ngl: las instrucciones son simples, pero pesadas de seguir porque tienes que hacer mucha comprobación previa. cual seria las posibilidad de hacer un menu en powershell? que busque directamente los ficheros y rutas
 
 ## Funcionamiento
 
@@ -113,12 +120,12 @@ El archivo `MigCustom.xml` incluye los siguientes componentes:
 
 **Archivos de usuario** (conservar preferencias, historial, ajustes de interfaz, etc)
 
-- %CSIDL*APPDATA%\Foxit Software\\\**\\\_
-- %CSIDL*LOCAL_APPDATA%\Foxit Software\\\**\\\_
+- `%CSIDL*APPDATA%\Foxit Software\\\**\\\_`
+- `%CSIDL*LOCAL_APPDATA%\Foxit Software\\\**\\\_`
 
 **Registro de usuario** (claves de configuración y personalización).
 
-- HKCU\Software\Foxit Software\\\*
+- `HKCU\Software\Foxit Software\\\*`
 
 > **Nota**: Si deseas migrar otra aplicación, puedes editar `MigCustom.xml` añadiendo nuevas rutas o claves de registro, o crear tu propio XML adicional e incluirlo en los arrays `$xmlFiles` de los scripts.
 
