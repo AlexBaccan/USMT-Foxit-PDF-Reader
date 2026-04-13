@@ -1,6 +1,6 @@
 # Herramienta de migración de perfiles con USMT (Foxit PDF Reader + menú inicio)
 
-Este conjunto de scripts automatiza la migración de perfiles de usuario en entornos Windows utilizando **USMT** (User State Migration Tool). Está especialmente adaptado para conservar la configuración de **Foxit PDF Reader** y la personalización del **menú de inicio** (start2.bin).
+Scripts de backup y restauración de las preferencias de **Foxit PDF Reader** y del **menú de inicio** de los perifles de usuarios de Windows utilizando **USMT** (User State Migration Tool)
 
 ## ¿Qué incluye?
 
@@ -11,6 +11,7 @@ Este conjunto de scripts automatiza la migración de perfiles de usuario en ento
 - **`MigCustom.xml`** : Archivo de migración personalizado para Foxit PDF Reader (configuración y datos de usuario).
 
 Además, los scripts requieren los archivos XML estándar de USMT:
+
 - `MigApp.xml`
 - `MigDocs.xml`
 - `MigUser.xml`
@@ -40,7 +41,7 @@ Asegúrate de que los siguientes archivos coexistan en el mismo directorio:
         ├── MigApp.xml
         ├── MigDocs.xml
         └── MigUser.xml
-        
+
 > **Nota:** `MigApp.xml`, `MigDocs.xml` y `MigUser.xml` son los archivos originales de USMT. Si no los tienes, puedes copiarlos desde la carpeta de instalación de USMT (`%ProgramFiles(x86)%\Windows Kits\10\Assessment and Deployment Kit\User State Migration Tool\amd64\`) o desde cualquier instalación existente de Windows ADK.
 
 ## Funcionamiento
@@ -69,37 +70,41 @@ Asegúrate de que los siguientes archivos coexistan en el mismo directorio:
 
 ### BackupSave.ps1 (captura)
 
-| Parámetro       | Obligatorio |                                        Descripción                                            |
-|-----------------|-------------|-----------------------------------------------------------------------------------------------|
-| `userOriginal` | Sí          | Usuario origen (formato `DOMINIO\nombre` o `EQUIPO\nombre`).                                   |
-| `almacen`      | Sí          | Ruta donde se guardarán los datos de migración.                                                |
-| `rutaUSMT`     | No          | Ruta a la carpeta que contiene `scanstate.exe`.                                                |
+| Parámetro      | Obligatorio | Descripción                                                  |
+| -------------- | ----------- | ------------------------------------------------------------ |
+| `userOriginal` | Sí          | Usuario origen (formato `DOMINIO\nombre` o `EQUIPO\nombre`). |
+| `almacen`      | Sí          | Ruta donde se guardarán los datos de migración.              |
+| `rutaUSMT`     | No          | Ruta a la carpeta que contiene `scanstate.exe`.              |
 
 ### BackupLoad.ps1 (restauración)
 
-| Parámetro       | Obligatorio |                        Descripción                    |
-|-----------------|-------------|-------------------------------------------------------|
-| `userOriginal` | Sí          | Usuario original (el mismo que se usó en la captura).  |
-| `userDestino`  | Sí          | Usuario destino (en el equipo nuevo).                  |
-| `almacen`      | Sí          | Ruta a la carpeta que contiene los datos migrados.     |
-| `rutaUSMT`     | No          | Ruta a la carpeta que contiene `loadstate.exe`.        |
+| Parámetro      | Obligatorio | Descripción                                           |
+| -------------- | ----------- | ----------------------------------------------------- |
+| `userOriginal` | Sí          | Usuario original (el mismo que se usó en la captura). |
+| `userDestino`  | Sí          | Usuario destino (en el equipo nuevo).                 |
+| `almacen`      | Sí          | Ruta a la carpeta que contiene los datos migrados.    |
+| `rutaUSMT`     | No          | Ruta a la carpeta que contiene `loadstate.exe`.       |
 
 ## Ejemplos de uso
 
 ### Capturar perfil (en el equipo origen)
 
 #### Ejecutar como administrador
+
 `.\BackupSave.ps1 -userOriginal "DOMINIO\UsuarioAleatorio" -almacen "D:\Migracion\UsuarioAleatorio"`
 
 #### Si USMT no está en las rutas más comunes
+
 `.\BackupSave.ps1 -userOriginal "DOMINIO\UsuarioAleatorio" -almacen "\\servidor\compartido\migracion" -rutaUSMT "C:\USMT\amd64"`
 
 ### Restauración del perfil (en el equipo destino)
 
 #### Ejecutar como administrador
+
 `.\BackupLoad.ps1 -userOriginal "DOMINIO\UsuarioAleatorio" -userDestino "DOMINIO\UsuarioAleatorio" -almacen "D:\Migracion\UsuarioAleatorio"`
 
 #### Si el nombre del usuario destino es diferente (se crea y habilita el nuevo usuario automáticamente)
+
 `.\BackupLoad.ps1 -userOriginal "DOMINIO\UsuarioAleatorio" -userDestino "DOMINIO\UsuarioNuevo" -almacen "\\servidor\compartido\migracion"`
 
 ## Configuración de Foxit PDF Reader
@@ -107,15 +112,18 @@ Asegúrate de que los siguientes archivos coexistan en el mismo directorio:
 El archivo `MigCustom.xml` incluye los siguientes componentes:
 
 **Archivos de usuario** (conservar preferencias, historial, ajustes de interfaz, etc)
-- %CSIDL_APPDATA%\Foxit Software\\**\\*
-- %CSIDL_LOCAL_APPDATA%\Foxit Software\\**\\*
+
+- %CSIDL*APPDATA%\Foxit Software\\\**\\\_
+- %CSIDL*LOCAL_APPDATA%\Foxit Software\\\**\\\_
 
 **Registro de usuario** (claves de configuración y personalización).
--  HKCU\Software\Foxit Software\\*
-    
+
+- HKCU\Software\Foxit Software\\\*
+
 > **Nota**: Si deseas migrar otra aplicación, puedes editar `MigCustom.xml` añadiendo nuevas rutas o claves de registro, o crear tu propio XML adicional e incluirlo en los arrays `$xmlFiles` de los scripts.
 
 ## Códigos de salida
+
 - 0: Operación realizada con éxito.
 - 1: Error (Falta de permisos, herramientas, archivos XML no encontrados, fallo en USMT, rutas erróneas, etc)
 
@@ -124,6 +132,7 @@ Los logs se generan automáticamente en la carpeta de almacenamiento que se haya
 `loadstate.log` es el log de la restauración
 
 ## Advertencias
+
 - El script no migra controladores, aplicaciones completas (solo configuración), ni archivos del sistema.
 
 - La restauración del menú de inicio (`start2.bin`) funciona en Windows 10 y Windows 11. Si no se encuentra el archivo, se omite sin detener la restauración del perfil.
@@ -133,11 +142,13 @@ Los logs se generan automáticamente en la carpeta de almacenamiento que se haya
 - Para entornos con dominios, asegúrate de que el equipo destino tenga conectividad con el controlador de dominio o usa cuentas locales.
 
 ## Notas adicionales
+
 - Si se usan rutas de red para `-almacen`, asegúrate de que la cuenta de sistema (o con la que ejecutes el script) tenga permisos de lectura y escritura.
 
 - Se puede ajustar el nivel de detalle escrito en los logs cambiando el parámetro `/v:5` desde `/v:1`(sólo errores) hasta `/v:13`(máximo detalle).
 
 ## Pruebas realizas
+
 - Migración local: completada sin problemas. Toda la configuración y preferencias restauradas de forma exitosa.
 
 - Migración entre equipos: bloqueado por el antivirus. No se han podido hacer más pruebas.
